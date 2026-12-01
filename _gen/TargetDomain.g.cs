@@ -27,6 +27,25 @@ public interface ITarget
     Task<ActivateTargetResult> ActivateTargetAsync(TargetID targetId, string? session = null, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Starts loading an unloaded tab target without focusing it and returns
+    /// without waiting for the load to finish. Does nothing if the tab is already
+    /// loaded, is loading, or crashed.
+    /// </summary>
+    /// <param name="targetId">
+    /// </param>
+    /// <param name="session">
+    /// Optional CDP session override.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to cancel the asynchronous operation.
+    /// </param>
+    /// <returns>
+    /// A task representing the asynchronous operation, containing a <see cref="LoadTargetResult"/>.
+    /// </returns>
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    Task<LoadTargetResult> LoadTargetAsync(TargetID targetId, string? session = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Attaches to the target with given id.
     /// </summary>
     /// <param name="targetId">
@@ -558,6 +577,13 @@ internal sealed class TargetDomain(CdpModule cdp) : global::Selenium.WebDriver.B
         return await ExecuteCommandAsync("Target.activateTarget", @params, JsonContext.ActivateTargetCommandParameters, JsonContext.ActivateTargetResult, session, cancellationToken).ConfigureAwait(false);
     }
 
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    public async Task<LoadTargetResult> LoadTargetAsync(TargetID targetId, string? session = null, CancellationToken cancellationToken = default)
+    {
+        var @params = new LoadTargetCommandParameters(TargetId: targetId);
+        return await ExecuteCommandAsync("Target.loadTarget", @params, JsonContext.LoadTargetCommandParameters, JsonContext.LoadTargetResult, session, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<AttachToTargetResult> AttachToTargetAsync(TargetID targetId, bool? flatten = null, string? session = null, CancellationToken cancellationToken = default)
     {
         var @params = new AttachToTargetCommandParameters(TargetId: targetId, Flatten: flatten);
@@ -691,6 +717,14 @@ internal sealed record ActivateTargetCommandParameters(TargetID TargetId) : Para
 /// Result of the <see cref="ITarget.ActivateTargetAsync"/> command.
 /// </summary>
 public sealed record ActivateTargetResult() : EmptyResult;
+
+
+internal sealed record LoadTargetCommandParameters(TargetID TargetId) : Parameters;
+
+/// <summary>
+/// Result of the <see cref="ITarget.LoadTargetAsync"/> command.
+/// </summary>
+public sealed record LoadTargetResult() : EmptyResult;
 
 
 internal sealed record AttachToTargetCommandParameters(TargetID TargetId, bool? Flatten) : Parameters;
@@ -1087,6 +1121,8 @@ public enum WindowState
 
 [JsonSerializable(typeof(ActivateTargetCommandParameters), TypeInfoPropertyName = "ActivateTargetCommandParameters")]
 [JsonSerializable(typeof(ActivateTargetResult), TypeInfoPropertyName = "ActivateTargetResult")]
+[JsonSerializable(typeof(LoadTargetCommandParameters), TypeInfoPropertyName = "LoadTargetCommandParameters")]
+[JsonSerializable(typeof(LoadTargetResult), TypeInfoPropertyName = "LoadTargetResult")]
 [JsonSerializable(typeof(AttachToTargetCommandParameters), TypeInfoPropertyName = "AttachToTargetCommandParameters")]
 [JsonSerializable(typeof(AttachToTargetResult), TypeInfoPropertyName = "AttachToTargetResult")]
 [JsonSerializable(typeof(AttachToBrowserTargetCommandParameters), TypeInfoPropertyName = "AttachToBrowserTargetCommandParameters")]
