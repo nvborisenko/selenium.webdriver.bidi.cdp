@@ -10,6 +10,23 @@ namespace Selenium.WebDriver.BiDi.Cdp.Tracing;
 public interface ITracing
 {
     /// <summary>
+    /// Returns a snapshot of the trace data recorded so far by the active tracing
+    /// session, without stopping it. Data sources are flushed before the snapshot
+    /// is taken.
+    /// </summary>
+    /// <param name="session">
+    /// Optional CDP session override.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to cancel the asynchronous operation.
+    /// </param>
+    /// <returns>
+    /// A task representing the asynchronous operation, containing a <see cref="CloneResult"/>.
+    /// </returns>
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    Task<CloneResult> CloneAsync(string? session = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Stop trace events collection.
     /// </summary>
     /// <param name="session">
@@ -22,6 +39,24 @@ public interface ITracing
     /// A task representing the asynchronous operation, containing a <see cref="EndResult"/>.
     /// </returns>
     Task<EndResult> EndAsync(string? session = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Flushes the data sources of the active tracing session into its trace
+    /// buffer, e.g. to make data sources that only emit data when flushed (such as
+    /// heap profilers) take a snapshot. The flushed data is part of the trace
+    /// returned by <b>end</b> or <b>clone</b>.
+    /// </summary>
+    /// <param name="session">
+    /// Optional CDP session override.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to cancel the asynchronous operation.
+    /// </param>
+    /// <returns>
+    /// A task representing the asynchronous operation, containing a <see cref="FlushResult"/>.
+    /// </returns>
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    Task<FlushResult> FlushAsync(string? session = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets supported tracing categories.
@@ -198,10 +233,24 @@ internal sealed class TracingDomain(CdpModule cdp) : global::Selenium.WebDriver.
 {
     private static readonly TracingJsonSerializerContext JsonContext = TracingJsonSerializerContext.Default;
 
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    public async Task<CloneResult> CloneAsync(string? session = null, CancellationToken cancellationToken = default)
+    {
+        var @params = new CloneCommandParameters();
+        return await ExecuteCommandAsync("Tracing.clone", @params, JsonContext.CloneCommandParameters, JsonContext.CloneResult, session, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<EndResult> EndAsync(string? session = null, CancellationToken cancellationToken = default)
     {
         var @params = new EndCommandParameters();
         return await ExecuteCommandAsync("Tracing.end", @params, JsonContext.EndCommandParameters, JsonContext.EndResult, session, cancellationToken).ConfigureAwait(false);
+    }
+
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    public async Task<FlushResult> FlushAsync(string? session = null, CancellationToken cancellationToken = default)
+    {
+        var @params = new FlushCommandParameters();
+        return await ExecuteCommandAsync("Tracing.flush", @params, JsonContext.FlushCommandParameters, JsonContext.FlushResult, session, cancellationToken).ConfigureAwait(false);
     }
 
     [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
@@ -245,12 +294,36 @@ internal sealed class TracingDomain(CdpModule cdp) : global::Selenium.WebDriver.
     public IEventSource<TracingCompleteEventArgs> TracingComplete => CreateCdpEventSource(TracingDomainEvent.TracingComplete);
 }
 
+internal sealed record CloneCommandParameters() : Parameters;
+
+/// <summary>
+/// Result of the <see cref="ITracing.CloneAsync"/> command.
+/// </summary>
+/// <param name="Stream">
+/// A handle of the stream that holds the snapshot as an uncompressed
+/// Perfetto protobuf trace, regardless of the session's <b>streamFormat</b> and
+/// <b>streamCompression</b>.
+/// </param>
+public sealed record CloneResult(IO.StreamHandle Stream) : EmptyResult;
+
+
 internal sealed record EndCommandParameters() : Parameters;
 
 /// <summary>
 /// Result of the <see cref="ITracing.EndAsync"/> command.
 /// </summary>
 public sealed record EndResult() : EmptyResult;
+
+
+internal sealed record FlushCommandParameters() : Parameters;
+
+/// <summary>
+/// Result of the <see cref="ITracing.FlushAsync"/> command.
+/// </summary>
+/// <param name="Success">
+/// Whether all data sources acknowledged the flush before it timed out.
+/// </param>
+public sealed record FlushResult(bool Success) : EmptyResult;
 
 
 internal sealed record GetCategoriesCommandParameters() : Parameters;
@@ -535,8 +608,12 @@ public enum TraceConfigRecordMode
     EchoToConsole,
 }
 
+[JsonSerializable(typeof(CloneCommandParameters), TypeInfoPropertyName = "CloneCommandParameters")]
+[JsonSerializable(typeof(CloneResult), TypeInfoPropertyName = "CloneResult")]
 [JsonSerializable(typeof(EndCommandParameters), TypeInfoPropertyName = "EndCommandParameters")]
 [JsonSerializable(typeof(EndResult), TypeInfoPropertyName = "EndResult")]
+[JsonSerializable(typeof(FlushCommandParameters), TypeInfoPropertyName = "FlushCommandParameters")]
+[JsonSerializable(typeof(FlushResult), TypeInfoPropertyName = "FlushResult")]
 [JsonSerializable(typeof(GetCategoriesCommandParameters), TypeInfoPropertyName = "GetCategoriesCommandParameters")]
 [JsonSerializable(typeof(GetCategoriesResult), TypeInfoPropertyName = "GetCategoriesResult")]
 [JsonSerializable(typeof(GetTrackEventDescriptorCommandParameters), TypeInfoPropertyName = "GetTrackEventDescriptorCommandParameters")]
