@@ -2281,6 +2281,11 @@ public enum SetDeviceMetricsOverrideScrollbarType
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("overlay")]
     Overlay,
     /// <summary>
+    /// Corresponds to the <c>"classic"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("classic")]
+    Classic,
+    /// <summary>
     /// Corresponds to the <c>"default"</c> wire value.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("default")]
