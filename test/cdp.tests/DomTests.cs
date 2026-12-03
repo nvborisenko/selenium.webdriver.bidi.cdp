@@ -5,7 +5,7 @@ public class DomTests : CdpTestFixture
     [Test]
     public async Task GetDocumentAndQuerySelector()
     {
-        await Cdp.Page.NavigateAsync("data:text/html,<html><body><div id='content'><p class='message'>Hello CDP</p></div></body></html>");
+        await NavigateAndWaitForLoadAsync("data:text/html,<html><body><div id='content'><p class='message'>Hello CDP</p></div></body></html>");
 
         var document = await Cdp.DOM.GetDocumentAsync();
 
@@ -25,7 +25,7 @@ public class DomTests : CdpTestFixture
     [Test]
     public async Task QuerySelectorAll()
     {
-        await Cdp.Page.NavigateAsync("data:text/html,<html><body><ul><li>One</li><li>Two</li><li>Three</li></ul></body></html>");
+        await NavigateAndWaitForLoadAsync("data:text/html,<html><body><ul><li>One</li><li>Two</li><li>Three</li></ul></body></html>");
 
         var document = await Cdp.DOM.GetDocumentAsync();
 
@@ -37,7 +37,7 @@ public class DomTests : CdpTestFixture
     [Test]
     public async Task SetAttributeValue()
     {
-        await Cdp.Page.NavigateAsync("data:text/html,<html><body><div id='target'>Content</div></body></html>");
+        await NavigateAndWaitForLoadAsync("data:text/html,<html><body><div id='target'>Content</div></body></html>");
 
         var document = await Cdp.DOM.GetDocumentAsync();
         var div = await Cdp.DOM.QuerySelectorAsync(document.Root.NodeId, "#target");
@@ -52,7 +52,7 @@ public class DomTests : CdpTestFixture
     [Test]
     public async Task GetBoxModel()
     {
-        await Cdp.Page.NavigateAsync("data:text/html,<html><body><div id='box' style='width:200px;height:100px;margin:10px;padding:5px;'>Box</div></body></html>");
+        await NavigateAndWaitForLoadAsync("data:text/html,<html><body><div id='box' style='width:200px;height:100px;margin:10px;padding:5px;'>Box</div></body></html>");
 
         var document = await Cdp.DOM.GetDocumentAsync();
         var div = await Cdp.DOM.QuerySelectorAsync(document.Root.NodeId, "#box");
@@ -67,7 +67,7 @@ public class DomTests : CdpTestFixture
     [Test]
     public async Task GetDocumentWithDepth()
     {
-        await Cdp.Page.NavigateAsync("data:text/html,<html><body><div><span><a href='#'>Link</a></span></div></body></html>");
+        await NavigateAndWaitForLoadAsync("data:text/html,<html><body><div><span><a href='#'>Link</a></span></div></body></html>");
 
         var document = await Cdp.DOM.GetDocumentAsync(depth: -1, pierce: true);
 
