@@ -5730,11 +5730,6 @@ public enum DeviceBoundSessionFetchResult
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("CrossOriginRegistrationSiteNotIncluded")]
     CrossOriginRegistrationSiteNotIncluded,
     /// <summary>
-    /// Corresponds to the <c>"InvalidPreProvisionedKeyInitiatorMissing"</c> wire value.
-    /// </summary>
-    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("InvalidPreProvisionedKeyInitiatorMissing")]
-    InvalidPreProvisionedKeyInitiatorMissing,
-    /// <summary>
     /// Corresponds to the <c>"PreProvisionedKeyAccessNotGranted"</c> wire value.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PreProvisionedKeyAccessNotGranted")]
