@@ -2685,6 +2685,56 @@ public sealed record ViewportFitCoverMissingSafeAreaInsetTopIssueDetails(Page.Fr
 }
 
 /// <summary>
+/// Represents the reason a set of WebMCP script tools was rejected.
+/// </summary>
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<WebMCPToolRejectionReason>))]
+public enum WebMCPToolRejectionReason
+{
+    /// <summary>
+    /// Corresponds to the <c>"Unspecified"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Unspecified")]
+    Unspecified,
+    /// <summary>
+    /// Corresponds to the <c>"Security"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Security")]
+    Security,
+    /// <summary>
+    /// Corresponds to the <c>"Throttling"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Throttling")]
+    Throttling,
+    /// <summary>
+    /// Corresponds to the <c>"Quality"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Quality")]
+    Quality,
+    /// <summary>
+    /// Corresponds to the <c>"ScanPending"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ScanPending")]
+    ScanPending,
+}
+
+/// <summary>
+/// Details for issues about WebMCP script tools that were rejected and not
+/// exposed to an agent.
+/// </summary>
+/// <param name="Reason">
+/// Reason why the tool set was rejected.
+/// </param>
+/// <param name="ToolNames">
+/// Names of the rejected tools.
+/// </param>
+/// <param name="FrameId">
+/// The frame that declared the rejected tools.
+/// </param>
+public sealed record WebMCPToolRejectionIssueDetails(WebMCPToolRejectionReason Reason, ImmutableArray<string> ToolNames, Page.FrameId FrameId)
+{
+}
+
+/// <summary>
 /// A unique identifier for the type of issue. Each type may use one of the
 /// optional fields in InspectorIssueDetails to convey more specific
 /// information about the kind of issue.
@@ -2852,6 +2902,11 @@ public enum InspectorIssueCode
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ViewportFitCoverMissingSafeAreaInsetTopIssue")]
     ViewportFitCoverMissingSafeAreaInsetTopIssue,
+    /// <summary>
+    /// Corresponds to the <c>"WebMCPToolRejectionIssue"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("WebMCPToolRejectionIssue")]
+    WebMCPToolRejectionIssue,
 }
 
 /// <summary>
@@ -2989,6 +3044,10 @@ public sealed record InspectorIssueDetails()
     /// <summary>
     /// </summary>
     public ViewportFitCoverMissingSafeAreaInsetTopIssueDetails? ViewportFitCoverMissingSafeAreaInsetTopIssueDetails { get; init; }
+
+    /// <summary>
+    /// </summary>
+    public WebMCPToolRejectionIssueDetails? WebMCPToolRejectionIssueDetails { get; init; }
 }
 
 /// <summary>
@@ -3114,6 +3173,8 @@ public enum GetEncodedResponseEncoding
 [JsonSerializable(typeof(SelectivePermissionsInterventionIssueDetails), TypeInfoPropertyName = "AuditsSelectivePermissionsInterventionIssueDetails")]
 [JsonSerializable(typeof(LazyLoadImageIssueDetails), TypeInfoPropertyName = "AuditsLazyLoadImageIssueDetails")]
 [JsonSerializable(typeof(ViewportFitCoverMissingSafeAreaInsetTopIssueDetails), TypeInfoPropertyName = "AuditsViewportFitCoverMissingSafeAreaInsetTopIssueDetails")]
+[JsonSerializable(typeof(WebMCPToolRejectionReason), TypeInfoPropertyName = "AuditsWebMCPToolRejectionReason")]
+[JsonSerializable(typeof(WebMCPToolRejectionIssueDetails), TypeInfoPropertyName = "AuditsWebMCPToolRejectionIssueDetails")]
 [JsonSerializable(typeof(InspectorIssueCode), TypeInfoPropertyName = "AuditsInspectorIssueCode")]
 [JsonSerializable(typeof(InspectorIssueDetails), TypeInfoPropertyName = "AuditsInspectorIssueDetails")]
 [JsonSerializable(typeof(IssueId), TypeInfoPropertyName = "AuditsIssueId")]
