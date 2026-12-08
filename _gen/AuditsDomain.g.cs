@@ -2622,6 +2622,26 @@ public enum WebInstallIssueReason
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NoManifest")]
     NoManifest,
+    /// <summary>
+    /// Corresponds to the <c>"ManifestNetworkError"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ManifestNetworkError")]
+    ManifestNetworkError,
+    /// <summary>
+    /// Corresponds to the <c>"ManifestParsingError"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ManifestParsingError")]
+    ManifestParsingError,
+    /// <summary>
+    /// Corresponds to the <c>"ManifestInvalidContentType"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ManifestInvalidContentType")]
+    ManifestInvalidContentType,
+    /// <summary>
+    /// Corresponds to the <c>"ManifestRedirectNotAllowed"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ManifestRedirectNotAllowed")]
+    ManifestRedirectNotAllowed,
 }
 
 /// <summary>

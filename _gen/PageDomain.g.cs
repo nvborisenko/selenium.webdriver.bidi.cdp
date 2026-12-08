@@ -369,9 +369,10 @@ public interface IPage
 
     /// <summary>
     /// Returns the words that the frame's document added to its spell check custom
-    /// dictionary with <b>document.spellCheckCustomDictionary.addWords()</b>, sorted.
-    /// Page script cannot read the dictionary back; this lets developers inspect
-    /// it.
+    /// dictionary with <b>document.spellCheckCustomDictionary.addWords()</b>, sorted,
+    /// in the form the browser stores them, which can differ from the strings the
+    /// page supplied (e.g. normalized). Page script cannot read the dictionary
+    /// back; this lets developers inspect it.
     /// </summary>
     /// <param name="frameId">
     /// </param>
@@ -3649,6 +3650,11 @@ public enum PermissionsPolicyFeature
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("cross-origin-isolated")]
     CrossOriginIsolated,
+    /// <summary>
+    /// Corresponds to the <c>"cross-origin-storage"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("cross-origin-storage")]
+    CrossOriginStorage,
     /// <summary>
     /// Corresponds to the <c>"deferred-fetch"</c> wire value.
     /// </summary>
