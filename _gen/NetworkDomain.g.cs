@@ -186,6 +186,9 @@ public interface INetwork
     /// <param name="emulateOfflineServiceWorker">
     /// True to emulate offline service worker.
     /// </param>
+    /// <param name="blockP2P">
+    /// True to block P2P/WebRTC traffic (e.g. ICE/STUN/TURN).
+    /// </param>
     /// <param name="session">
     /// Optional CDP session override.
     /// </param>
@@ -196,7 +199,7 @@ public interface INetwork
     /// A task representing the asynchronous operation, containing a <see cref="EmulateNetworkConditionsByRuleResult"/>.
     /// </returns>
     [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
-    Task<EmulateNetworkConditionsByRuleResult> EmulateNetworkConditionsByRuleAsync(ImmutableArray<NetworkConditions> matchedNetworkConditions, bool? offline = null, bool? emulateOfflineServiceWorker = null, string? session = null, CancellationToken cancellationToken = default);
+    Task<EmulateNetworkConditionsByRuleResult> EmulateNetworkConditionsByRuleAsync(ImmutableArray<NetworkConditions> matchedNetworkConditions, bool? offline = null, bool? emulateOfflineServiceWorker = null, bool? blockP2P = null, string? session = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Override the state of navigator.onLine and navigator.connection.
@@ -1450,9 +1453,9 @@ internal sealed class NetworkDomain(CdpModule cdp) : global::Selenium.WebDriver.
     }
 
     [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
-    public async Task<EmulateNetworkConditionsByRuleResult> EmulateNetworkConditionsByRuleAsync(ImmutableArray<NetworkConditions> matchedNetworkConditions, bool? offline = null, bool? emulateOfflineServiceWorker = null, string? session = null, CancellationToken cancellationToken = default)
+    public async Task<EmulateNetworkConditionsByRuleResult> EmulateNetworkConditionsByRuleAsync(ImmutableArray<NetworkConditions> matchedNetworkConditions, bool? offline = null, bool? emulateOfflineServiceWorker = null, bool? blockP2P = null, string? session = null, CancellationToken cancellationToken = default)
     {
-        var @params = new EmulateNetworkConditionsByRuleCommandParameters(Offline: offline, EmulateOfflineServiceWorker: emulateOfflineServiceWorker, MatchedNetworkConditions: matchedNetworkConditions);
+        var @params = new EmulateNetworkConditionsByRuleCommandParameters(Offline: offline, EmulateOfflineServiceWorker: emulateOfflineServiceWorker, MatchedNetworkConditions: matchedNetworkConditions, BlockP2P: blockP2P);
         return await ExecuteCommandAsync("Network.emulateNetworkConditionsByRule", @params, JsonContext.EmulateNetworkConditionsByRuleCommandParameters, JsonContext.EmulateNetworkConditionsByRuleResult, session, cancellationToken).ConfigureAwait(false);
     }
 
@@ -1772,7 +1775,7 @@ internal sealed record EmulateNetworkConditionsCommandParameters(bool Offline, d
 public sealed record EmulateNetworkConditionsResult() : EmptyResult;
 
 
-internal sealed record EmulateNetworkConditionsByRuleCommandParameters(bool? Offline, bool? EmulateOfflineServiceWorker, ImmutableArray<NetworkConditions> MatchedNetworkConditions) : Parameters;
+internal sealed record EmulateNetworkConditionsByRuleCommandParameters(bool? Offline, bool? EmulateOfflineServiceWorker, ImmutableArray<NetworkConditions> MatchedNetworkConditions, bool? BlockP2P) : Parameters;
 
 /// <summary>
 /// Result of the <see cref="INetwork.EmulateNetworkConditionsByRuleAsync"/> command.
