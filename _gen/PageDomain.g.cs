@@ -1337,9 +1337,34 @@ public interface IPage
     /// <param name="enabled">
     /// </param>
     /// <param name="cancel">
-    /// If true, cancels the dialog by emitting relevant events (if any)
-    /// in addition to not showing it if the interception is enabled
-    /// (default: false).
+    /// Deprecated: use <b>mode: "cancel"</b> instead. If true, cancels the dialog
+    /// by emitting relevant events (if any) in addition to not showing it if
+    /// the interception is enabled (default: false). Cannot be specified
+    /// together with <b>mode</b>.
+    /// </param>
+    /// <param name="mode">
+    /// Intercepts file chooser requests in the browser process instead of the
+    /// renderer, allowing both <b>&lt;input type="file"&gt;</b> and File System Access
+    /// pickers (<b>showOpenFilePicker</b>, <b>showSaveFilePicker</b>,
+    /// <b>showDirectoryPicker</b>) to be intercepted. <b>Page.fileChooserOpened</b> omits
+    /// <b>backendNodeId</b> when <b>mode</b> is specified.
+    /// - <b>handle</b>: emits <b>Page.fileChooserOpened</b> with <b>requestId</b> and waits
+    ///   for <b>Page.handleFileChooser</b> to accept or cancel the dialog.
+    /// - <b>cancel</b>: emits <b>Page.fileChooserOpened</b> without <b>requestId</b> and
+    ///   cancels the dialog immediately.
+    /// When omitted, falls back to legacy renderer-side interception. When
+    /// multiple sessions on the same target specify <b>mode</b>,
+    /// <b>Page.fileChooserOpened</b> is broadcast to all of them; if any session
+    /// uses <b>mode: "cancel"</b>, <b>Page.fileChooserOpened</b> is emitted without
+    /// <b>requestId</b> and the dialog is canceled immediately; otherwise the first
+    /// <b>Page.handleFileChooser</b> response wins and the chooser is canceled once
+    /// all participating sessions disable interception, call <b>Page.disable</b>, or
+    /// disconnect. Mixing <b>mode</b> with legacy interception across different
+    /// sessions on the same target is rejected with an error. If another
+    /// intercepted chooser opens while one is pending, the earlier pending
+    /// chooser is canceled (concurrent <b>&lt;input type="file"&gt;</b> requests are
+    /// instead rejected before interception). <b>mode: "handle"</b> requires local
+    /// file access permissions. Ignored when <b>enabled</b> is false.
     /// </param>
     /// <param name="session">
     /// Optional CDP session override.
@@ -1350,7 +1375,43 @@ public interface IPage
     /// <returns>
     /// A task representing the asynchronous operation, containing a <see cref="SetInterceptFileChooserDialogResult"/>.
     /// </returns>
-    Task<SetInterceptFileChooserDialogResult> SetInterceptFileChooserDialogAsync(bool enabled, bool? cancel = null, string? session = null, CancellationToken cancellationToken = default);
+    Task<SetInterceptFileChooserDialogResult> SetInterceptFileChooserDialogAsync(bool enabled, bool? cancel = null, SetInterceptFileChooserDialogMode? mode = null, string? session = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Accepts or cancels a file chooser dialog that was intercepted via
+    /// <b>Page.setInterceptFileChooserDialog</b> with <b>mode: "handle"</b>. When
+    /// <b>action</b> is <b>accept</b> for a directory picker, the follow-up directory
+    /// confirmation prompt is also accepted. Restricted-directory dialogs and
+    /// permission requests made later by the page are not affected.
+    /// </summary>
+    /// <param name="requestId">
+    /// Identifier from <b>Page.fileChooserOpened</b> for the file chooser request
+    /// to handle.
+    /// </param>
+    /// <param name="action">
+    /// Action to take: 'accept' to select <b>paths</b> (canceling the dialog if the
+    /// paths cannot be selected for the requested dialog type) or 'cancel' to
+    /// dismiss the dialog.
+    /// </param>
+    /// <param name="paths">
+    /// Non-empty array of absolute file or directory paths to select when
+    /// action is 'accept'. The paths must not contain '.' or '..' components
+    /// or null characters. On Windows, their components must not end with a
+    /// dot or a space, a colon is only allowed in the drive letter, and the
+    /// Win32 file and device namespace prefixes are not allowed. Required for
+    /// <b>accept</b> and ignored for <b>cancel</b>.
+    /// </param>
+    /// <param name="session">
+    /// Optional CDP session override.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to cancel the asynchronous operation.
+    /// </param>
+    /// <returns>
+    /// A task representing the asynchronous operation, containing a <see cref="HandleFileChooserResult"/>.
+    /// </returns>
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    Task<HandleFileChooserResult> HandleFileChooserAsync(string requestId, HandleFileChooserAction action, ImmutableArray<string>? paths = null, string? session = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Enable/disable prerendering manually.
@@ -1432,6 +1493,8 @@ public interface IPage
     /// <item><description><b>FrameId</b> - Id of the frame containing input node.</description></item>
     /// <item><description><b>Mode</b> - Input mode.</description></item>
     /// <item><description><b>BackendNodeId</b> - Input node id. Only present for file choosers opened via an <b>&lt;input type="file"&gt;</b> element.</description></item>
+    /// <item><description><b>Type</b> - File chooser dialog type. Only present when intercepted in the browser via <b>Page.setInterceptFileChooserDialog</b> with <b>mode</b>.</description></item>
+    /// <item><description><b>RequestId</b> - Identifier for this file chooser request, to be passed back to <b>Page.handleFileChooser</b>. Only present when intercepted in the browser via <b>Page.setInterceptFileChooserDialog</b> with <b>mode: "handle"</b> (and no session on the target uses <b>mode: "cancel"</b>).</description></item>
     /// </list>
     /// </remarks>
     IEventSource<FileChooserOpenedEventArgs> FileChooserOpened { get; }
@@ -2214,10 +2277,17 @@ internal sealed class PageDomain(CdpModule cdp) : global::Selenium.WebDriver.BiD
         return await ExecuteCommandAsync("Page.waitForDebugger", @params, JsonContext.WaitForDebuggerCommandParameters, JsonContext.WaitForDebuggerResult, session, cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<SetInterceptFileChooserDialogResult> SetInterceptFileChooserDialogAsync(bool enabled, bool? cancel = null, string? session = null, CancellationToken cancellationToken = default)
+    public async Task<SetInterceptFileChooserDialogResult> SetInterceptFileChooserDialogAsync(bool enabled, bool? cancel = null, SetInterceptFileChooserDialogMode? mode = null, string? session = null, CancellationToken cancellationToken = default)
     {
-        var @params = new SetInterceptFileChooserDialogCommandParameters(Enabled: enabled, Cancel: cancel);
+        var @params = new SetInterceptFileChooserDialogCommandParameters(Enabled: enabled, Cancel: cancel, Mode: mode);
         return await ExecuteCommandAsync("Page.setInterceptFileChooserDialog", @params, JsonContext.SetInterceptFileChooserDialogCommandParameters, JsonContext.SetInterceptFileChooserDialogResult, session, cancellationToken).ConfigureAwait(false);
+    }
+
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    public async Task<HandleFileChooserResult> HandleFileChooserAsync(string requestId, HandleFileChooserAction action, ImmutableArray<string>? paths = null, string? session = null, CancellationToken cancellationToken = default)
+    {
+        var @params = new HandleFileChooserCommandParameters(RequestId: requestId, Action: action, Paths: paths);
+        return await ExecuteCommandAsync("Page.handleFileChooser", @params, JsonContext.HandleFileChooserCommandParameters, JsonContext.HandleFileChooserResult, session, cancellationToken).ConfigureAwait(false);
     }
 
     [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
@@ -2918,12 +2988,20 @@ internal sealed record WaitForDebuggerCommandParameters() : Parameters;
 public sealed record WaitForDebuggerResult() : EmptyResult;
 
 
-internal sealed record SetInterceptFileChooserDialogCommandParameters(bool Enabled, bool? Cancel) : Parameters;
+internal sealed record SetInterceptFileChooserDialogCommandParameters(bool Enabled, bool? Cancel, SetInterceptFileChooserDialogMode? Mode) : Parameters;
 
 /// <summary>
 /// Result of the <see cref="IPage.SetInterceptFileChooserDialogAsync"/> command.
 /// </summary>
 public sealed record SetInterceptFileChooserDialogResult() : EmptyResult;
+
+
+internal sealed record HandleFileChooserCommandParameters(string RequestId, HandleFileChooserAction Action, ImmutableArray<string>? Paths) : Parameters;
+
+/// <summary>
+/// Result of the <see cref="IPage.HandleFileChooserAsync"/> command.
+/// </summary>
+public sealed record HandleFileChooserResult() : EmptyResult;
 
 
 internal sealed record SetPrerenderingAllowedCommandParameters(bool IsAllowed) : Parameters;
@@ -2973,7 +3051,17 @@ public sealed record DomContentEventFiredEventArgs(Network.MonotonicTime Timesta
 /// <param name="BackendNodeId">
 /// Input node id. Only present for file choosers opened via an <b>&lt;input type="file"&gt;</b> element.
 /// </param>
-public sealed record FileChooserOpenedEventArgs(FrameId FrameId, FileChooserOpenedMode Mode, DOM.BackendNodeId? BackendNodeId = null) : OpenQA.Selenium.BiDi.EventArgs;
+/// <param name="Type">
+/// File chooser dialog type. Only present when intercepted in the browser
+/// via <b>Page.setInterceptFileChooserDialog</b> with <b>mode</b>.
+/// </param>
+/// <param name="RequestId">
+/// Identifier for this file chooser request, to be passed back to
+/// <b>Page.handleFileChooser</b>. Only present when intercepted in the browser
+/// via <b>Page.setInterceptFileChooserDialog</b> with <b>mode: "handle"</b> (and no
+/// session on the target uses <b>mode: "cancel"</b>).
+/// </param>
+public sealed record FileChooserOpenedEventArgs(FrameId FrameId, FileChooserOpenedMode Mode, DOM.BackendNodeId? BackendNodeId = null, FileChooserOpenedType? Type = null, string? RequestId = null) : OpenQA.Selenium.BiDi.EventArgs;
 
 /// <summary>
 /// Fired when frame has been attached to its parent.
@@ -6171,6 +6259,40 @@ public enum SetRPHRegistrationModeMode
 
 /// <summary>
 /// </summary>
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<SetInterceptFileChooserDialogMode>))]
+public enum SetInterceptFileChooserDialogMode
+{
+    /// <summary>
+    /// Corresponds to the <c>"handle"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("handle")]
+    Handle,
+    /// <summary>
+    /// Corresponds to the <c>"cancel"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("cancel")]
+    Cancel,
+}
+
+/// <summary>
+/// </summary>
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<HandleFileChooserAction>))]
+public enum HandleFileChooserAction
+{
+    /// <summary>
+    /// Corresponds to the <c>"accept"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("accept")]
+    Accept,
+    /// <summary>
+    /// Corresponds to the <c>"cancel"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("cancel")]
+    Cancel,
+}
+
+/// <summary>
+/// </summary>
 [global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<FileChooserOpenedMode>))]
 public enum FileChooserOpenedMode
 {
@@ -6184,6 +6306,28 @@ public enum FileChooserOpenedMode
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("selectMultiple")]
     SelectMultiple,
+}
+
+/// <summary>
+/// </summary>
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<FileChooserOpenedType>))]
+public enum FileChooserOpenedType
+{
+    /// <summary>
+    /// Corresponds to the <c>"openFile"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("openFile")]
+    OpenFile,
+    /// <summary>
+    /// Corresponds to the <c>"saveFile"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("saveFile")]
+    SaveFile,
+    /// <summary>
+    /// Corresponds to the <c>"directory"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("directory")]
+    Directory,
 }
 
 /// <summary>
@@ -6422,6 +6566,8 @@ public enum NavigatedWithinDocumentNavigationType
 [JsonSerializable(typeof(WaitForDebuggerResult), TypeInfoPropertyName = "WaitForDebuggerResult")]
 [JsonSerializable(typeof(SetInterceptFileChooserDialogCommandParameters), TypeInfoPropertyName = "SetInterceptFileChooserDialogCommandParameters")]
 [JsonSerializable(typeof(SetInterceptFileChooserDialogResult), TypeInfoPropertyName = "SetInterceptFileChooserDialogResult")]
+[JsonSerializable(typeof(HandleFileChooserCommandParameters), TypeInfoPropertyName = "HandleFileChooserCommandParameters")]
+[JsonSerializable(typeof(HandleFileChooserResult), TypeInfoPropertyName = "HandleFileChooserResult")]
 [JsonSerializable(typeof(SetPrerenderingAllowedCommandParameters), TypeInfoPropertyName = "SetPrerenderingAllowedCommandParameters")]
 [JsonSerializable(typeof(SetPrerenderingAllowedResult), TypeInfoPropertyName = "SetPrerenderingAllowedResult")]
 [JsonSerializable(typeof(GetAnnotatedPageContentCommandParameters), TypeInfoPropertyName = "GetAnnotatedPageContentCommandParameters")]
