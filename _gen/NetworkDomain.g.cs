@@ -5906,6 +5906,13 @@ public sealed record LoadNetworkResourcePageResult(bool Success)
 /// </param>
 public sealed record LoadNetworkResourceOptions(bool DisableCache, bool IncludeCredentials)
 {
+    /// <summary>
+    /// Loader id of the document to get the resource for. If specified, the
+    /// command fails unless that document is still the current document of
+    /// the frame. If omitted, the resource is fetched on behalf of whichever
+    /// document is current in the frame. Ignored for worker targets.
+    /// </summary>
+    public LoaderId? LoaderId { get; init; }
 }
 
 /// <summary>
