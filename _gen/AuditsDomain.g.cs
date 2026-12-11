@@ -2755,6 +2755,148 @@ public sealed record WebMCPToolRejectionIssueDetails(WebMCPToolRejectionReason R
 }
 
 /// <summary>
+/// Identifies which Built-in AI API reported a BuiltInAIIssue.
+/// </summary>
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<BuiltInAIApi>))]
+public enum BuiltInAIApi
+{
+    /// <summary>
+    /// Corresponds to the <c>"Translator"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Translator")]
+    Translator,
+    /// <summary>
+    /// Corresponds to the <c>"LanguageDetector"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("LanguageDetector")]
+    LanguageDetector,
+    /// <summary>
+    /// Corresponds to the <c>"LanguageModel"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("LanguageModel")]
+    LanguageModel,
+    /// <summary>
+    /// Corresponds to the <c>"Summarizer"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Summarizer")]
+    Summarizer,
+    /// <summary>
+    /// Corresponds to the <c>"Writer"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Writer")]
+    Writer,
+    /// <summary>
+    /// Corresponds to the <c>"Rewriter"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Rewriter")]
+    Rewriter,
+    /// <summary>
+    /// Corresponds to the <c>"Proofreader"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Proofreader")]
+    Proofreader,
+}
+
+/// <summary>
+/// Represents the reason a Built-in AI API operation failed.
+/// </summary>
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<BuiltInAIIssueReason>))]
+public enum BuiltInAIIssueReason
+{
+    /// <summary>
+    /// Corresponds to the <c>"UnsupportedLanguage"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("UnsupportedLanguage")]
+    UnsupportedLanguage,
+    /// <summary>
+    /// Corresponds to the <c>"UnsupportedDevice"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("UnsupportedDevice")]
+    UnsupportedDevice,
+    /// <summary>
+    /// Corresponds to the <c>"DisallowedByPolicy"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("DisallowedByPolicy")]
+    DisallowedByPolicy,
+    /// <summary>
+    /// Corresponds to the <c>"InvalidStoragePartition"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("InvalidStoragePartition")]
+    InvalidStoragePartition,
+    /// <summary>
+    /// Corresponds to the <c>"Offline"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Offline")]
+    Offline,
+    /// <summary>
+    /// Corresponds to the <c>"DataSaverEnabled"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("DataSaverEnabled")]
+    DataSaverEnabled,
+    /// <summary>
+    /// Corresponds to the <c>"MeteredConnectionBlocked"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("MeteredConnectionBlocked")]
+    MeteredConnectionBlocked,
+    /// <summary>
+    /// Corresponds to the <c>"DownloadFailed"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("DownloadFailed")]
+    DownloadFailed,
+    /// <summary>
+    /// Corresponds to the <c>"InsufficientDiskSpace"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("InsufficientDiskSpace")]
+    InsufficientDiskSpace,
+    /// <summary>
+    /// Corresponds to the <c>"LanguagePackLimitExceeded"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("LanguagePackLimitExceeded")]
+    LanguagePackLimitExceeded,
+    /// <summary>
+    /// Corresponds to the <c>"ServiceLimitExceeded"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ServiceLimitExceeded")]
+    ServiceLimitExceeded,
+    /// <summary>
+    /// Corresponds to the <c>"InitializationFailed"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("InitializationFailed")]
+    InitializationFailed,
+}
+
+/// <summary>
+/// This issue reports a failure from a Built-in AI API.
+/// </summary>
+/// <param name="Api">
+/// The Built-in AI API that reported this issue.
+/// </param>
+/// <param name="Reason">
+/// Specific failure category for the Built-in AI operation.
+/// </param>
+public sealed record BuiltInAIIssueDetails(BuiltInAIApi Api, BuiltInAIIssueReason Reason)
+{
+    /// <summary>
+    /// The requested BCP 47 source language tag. Omitted for APIs without
+    /// language pairs or when empty.
+    /// </summary>
+    public string? SourceLanguage { get; init; }
+
+    /// <summary>
+    /// The requested BCP 47 target language tag. Omitted for APIs without
+    /// language pairs or when empty.
+    /// </summary>
+    public string? TargetLanguage { get; init; }
+
+    /// <summary>
+    /// The JavaScript source location where the Built-in AI call originated.
+    /// Omitted when the call stack location is unavailable or incomplete
+    /// (no valid 1-based line and column).
+    /// </summary>
+    public SourceCodeLocation? SourceCodeLocation { get; init; }
+}
+
+/// <summary>
 /// A unique identifier for the type of issue. Each type may use one of the
 /// optional fields in InspectorIssueDetails to convey more specific
 /// information about the kind of issue.
@@ -2927,6 +3069,11 @@ public enum InspectorIssueCode
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("WebMCPToolRejectionIssue")]
     WebMCPToolRejectionIssue,
+    /// <summary>
+    /// Corresponds to the <c>"BuiltInAIIssue"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("BuiltInAIIssue")]
+    BuiltInAIIssue,
 }
 
 /// <summary>
@@ -3068,6 +3215,10 @@ public sealed record InspectorIssueDetails()
     /// <summary>
     /// </summary>
     public WebMCPToolRejectionIssueDetails? WebMCPToolRejectionIssueDetails { get; init; }
+
+    /// <summary>
+    /// </summary>
+    public BuiltInAIIssueDetails? BuiltInAIIssueDetails { get; init; }
 }
 
 /// <summary>
@@ -3195,6 +3346,9 @@ public enum GetEncodedResponseEncoding
 [JsonSerializable(typeof(ViewportFitCoverMissingSafeAreaInsetTopIssueDetails), TypeInfoPropertyName = "AuditsViewportFitCoverMissingSafeAreaInsetTopIssueDetails")]
 [JsonSerializable(typeof(WebMCPToolRejectionReason), TypeInfoPropertyName = "AuditsWebMCPToolRejectionReason")]
 [JsonSerializable(typeof(WebMCPToolRejectionIssueDetails), TypeInfoPropertyName = "AuditsWebMCPToolRejectionIssueDetails")]
+[JsonSerializable(typeof(BuiltInAIApi), TypeInfoPropertyName = "AuditsBuiltInAIApi")]
+[JsonSerializable(typeof(BuiltInAIIssueReason), TypeInfoPropertyName = "AuditsBuiltInAIIssueReason")]
+[JsonSerializable(typeof(BuiltInAIIssueDetails), TypeInfoPropertyName = "AuditsBuiltInAIIssueDetails")]
 [JsonSerializable(typeof(InspectorIssueCode), TypeInfoPropertyName = "AuditsInspectorIssueCode")]
 [JsonSerializable(typeof(InspectorIssueDetails), TypeInfoPropertyName = "AuditsInspectorIssueDetails")]
 [JsonSerializable(typeof(IssueId), TypeInfoPropertyName = "AuditsIssueId")]
