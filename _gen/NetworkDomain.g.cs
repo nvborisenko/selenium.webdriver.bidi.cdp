@@ -5762,6 +5762,16 @@ public enum DeviceBoundSessionFetchResult
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("CrossSiteRefreshSessionConfig")]
     CrossSiteRefreshSessionConfig,
+    /// <summary>
+    /// Corresponds to the <c>"PreProvisionedKeyInUse"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PreProvisionedKeyInUse")]
+    PreProvisionedKeyInUse,
+    /// <summary>
+    /// Corresponds to the <c>"PreProvisionedKeyDeletedDuringRegistration"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PreProvisionedKeyDeletedDuringRegistration")]
+    PreProvisionedKeyDeletedDuringRegistration,
 }
 
 /// <summary>
