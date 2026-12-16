@@ -190,6 +190,20 @@ public interface IPage
     /// ContentSecurityPolicy object. The change takes effect on subsequent
     /// navigations when a new window context is created.
     /// </param>
+    /// <param name="sandboxWorld">
+    /// If true, creates a sandbox world instead of a regular isolated world.
+    /// This parameter is a prototype.
+    /// The global object of a sandbox world is a plain object. It has the
+    /// ECMAScript built-ins, <b>console</b>, and a <b>document</b> property. <b>document</b> is
+    /// a read-only view of the DOM of the main world. The world has no <b>window</b>,
+    /// no other Web API, and no network access.
+    /// Each call creates a new world. The command fails if <b>grantUniveralAccess</b>
+    /// is true or if <b>contentSecurityPolicy</b> is set.
+    /// <b>Runtime.executionContextCreated</b> reports the world with <b>auxData.type</b>
+    /// equal to <b>sandbox</b>.
+    /// A navigation that creates a new window destroys the world. The client
+    /// must then create the world again.
+    /// </param>
     /// <param name="session">
     /// Optional CDP session override.
     /// </param>
@@ -199,7 +213,7 @@ public interface IPage
     /// <returns>
     /// A task representing the asynchronous operation, containing a <see cref="CreateIsolatedWorldResult"/>.
     /// </returns>
-    Task<CreateIsolatedWorldResult> CreateIsolatedWorldAsync(FrameId frameId, string? worldName = null, bool? grantUniveralAccess = null, string? contentSecurityPolicy = null, string? session = null, CancellationToken cancellationToken = default);
+    Task<CreateIsolatedWorldResult> CreateIsolatedWorldAsync(FrameId frameId, string? worldName = null, bool? grantUniveralAccess = null, string? contentSecurityPolicy = null, bool? sandboxWorld = null, string? session = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Deletes browser cookie with given name, domain and path.
@@ -1904,9 +1918,9 @@ internal sealed class PageDomain(CdpModule cdp) : global::Selenium.WebDriver.BiD
         return await ExecuteCommandAsync("Page.clearGeolocationOverride", @params, JsonContext.ClearGeolocationOverrideCommandParameters, JsonContext.ClearGeolocationOverrideResult, session, cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<CreateIsolatedWorldResult> CreateIsolatedWorldAsync(FrameId frameId, string? worldName = null, bool? grantUniveralAccess = null, string? contentSecurityPolicy = null, string? session = null, CancellationToken cancellationToken = default)
+    public async Task<CreateIsolatedWorldResult> CreateIsolatedWorldAsync(FrameId frameId, string? worldName = null, bool? grantUniveralAccess = null, string? contentSecurityPolicy = null, bool? sandboxWorld = null, string? session = null, CancellationToken cancellationToken = default)
     {
-        var @params = new CreateIsolatedWorldCommandParameters(FrameId: frameId, WorldName: worldName, GrantUniveralAccess: grantUniveralAccess, ContentSecurityPolicy: contentSecurityPolicy);
+        var @params = new CreateIsolatedWorldCommandParameters(FrameId: frameId, WorldName: worldName, GrantUniveralAccess: grantUniveralAccess, ContentSecurityPolicy: contentSecurityPolicy, SandboxWorld: sandboxWorld);
         return await ExecuteCommandAsync("Page.createIsolatedWorld", @params, JsonContext.CreateIsolatedWorldCommandParameters, JsonContext.CreateIsolatedWorldResult, session, cancellationToken).ConfigureAwait(false);
     }
 
@@ -2435,7 +2449,7 @@ internal sealed record ClearGeolocationOverrideCommandParameters() : Parameters;
 public sealed record ClearGeolocationOverrideResult() : EmptyResult;
 
 
-internal sealed record CreateIsolatedWorldCommandParameters(FrameId FrameId, string? WorldName, bool? GrantUniveralAccess, string? ContentSecurityPolicy) : Parameters;
+internal sealed record CreateIsolatedWorldCommandParameters(FrameId FrameId, string? WorldName, bool? GrantUniveralAccess, string? ContentSecurityPolicy, bool? SandboxWorld) : Parameters;
 
 /// <summary>
 /// Result of the <see cref="IPage.CreateIsolatedWorldAsync"/> command.
