@@ -2387,47 +2387,6 @@ public sealed record PropertyRuleIssueDetails(SourceCodeLocation SourceCodeLocat
 
 /// <summary>
 /// </summary>
-[global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<UserReidentificationIssueType>))]
-public enum UserReidentificationIssueType
-{
-    /// <summary>
-    /// Corresponds to the <c>"BlockedFrameNavigation"</c> wire value.
-    /// </summary>
-    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("BlockedFrameNavigation")]
-    BlockedFrameNavigation,
-    /// <summary>
-    /// Corresponds to the <c>"BlockedSubresource"</c> wire value.
-    /// </summary>
-    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("BlockedSubresource")]
-    BlockedSubresource,
-    /// <summary>
-    /// Corresponds to the <c>"NoisedCanvasReadback"</c> wire value.
-    /// </summary>
-    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NoisedCanvasReadback")]
-    NoisedCanvasReadback,
-}
-
-/// <summary>
-/// This issue warns about uses of APIs that may be considered misuse to
-/// re-identify users.
-/// </summary>
-/// <param name="Type">
-/// </param>
-public sealed record UserReidentificationIssueDetails(UserReidentificationIssueType Type)
-{
-    /// <summary>
-    /// Applies to BlockedFrameNavigation and BlockedSubresource issue types.
-    /// </summary>
-    public AffectedRequest? Request { get; init; }
-
-    /// <summary>
-    /// Applies to NoisedCanvasReadback issue type.
-    /// </summary>
-    public SourceCodeLocation? SourceCodeLocation { get; init; }
-}
-
-/// <summary>
-/// </summary>
 [global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<PermissionElementIssueType>))]
 public enum PermissionElementIssueType
 {
@@ -3025,11 +2984,6 @@ public enum InspectorIssueCode
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ConnectionAllowlistIssue")]
     ConnectionAllowlistIssue,
     /// <summary>
-    /// Corresponds to the <c>"UserReidentificationIssue"</c> wire value.
-    /// </summary>
-    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("UserReidentificationIssue")]
-    UserReidentificationIssue,
-    /// <summary>
     /// Corresponds to the <c>"PermissionElementIssue"</c> wire value.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PermissionElementIssue")]
@@ -3182,10 +3136,6 @@ public sealed record InspectorIssueDetails()
 
     /// <summary>
     /// </summary>
-    public UserReidentificationIssueDetails? UserReidentificationIssueDetails { get; init; }
-
-    /// <summary>
-    /// </summary>
     public PermissionElementIssueDetails? PermissionElementIssueDetails { get; init; }
 
     /// <summary>
@@ -3335,8 +3285,6 @@ public enum GetEncodedResponseEncoding
 [JsonSerializable(typeof(StylesheetLoadingIssueDetails), TypeInfoPropertyName = "AuditsStylesheetLoadingIssueDetails")]
 [JsonSerializable(typeof(PropertyRuleIssueReason), TypeInfoPropertyName = "AuditsPropertyRuleIssueReason")]
 [JsonSerializable(typeof(PropertyRuleIssueDetails), TypeInfoPropertyName = "AuditsPropertyRuleIssueDetails")]
-[JsonSerializable(typeof(UserReidentificationIssueType), TypeInfoPropertyName = "AuditsUserReidentificationIssueType")]
-[JsonSerializable(typeof(UserReidentificationIssueDetails), TypeInfoPropertyName = "AuditsUserReidentificationIssueDetails")]
 [JsonSerializable(typeof(PermissionElementIssueType), TypeInfoPropertyName = "AuditsPermissionElementIssueType")]
 [JsonSerializable(typeof(PermissionElementIssueDetails), TypeInfoPropertyName = "AuditsPermissionElementIssueDetails")]
 [JsonSerializable(typeof(WebInstallIssueReason), TypeInfoPropertyName = "AuditsWebInstallIssueReason")]
