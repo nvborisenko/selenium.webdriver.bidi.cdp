@@ -42,6 +42,21 @@ public interface ISystemInfo
     Task<GetFeatureStateResult> GetFeatureStateAsync(string featureState, string? session = null, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Returns the scrollbar types that <b>Emulation.setDeviceMetricsOverride</b>
+    /// supports on this platform.
+    /// </summary>
+    /// <param name="session">
+    /// Optional CDP session override.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to cancel the asynchronous operation.
+    /// </param>
+    /// <returns>
+    /// A task representing the asynchronous operation, containing a <see cref="GetSupportedScrollbarTypesResult"/>.
+    /// </returns>
+    Task<GetSupportedScrollbarTypesResult> GetSupportedScrollbarTypesAsync(string? session = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Returns information about all running processes.
     /// </summary>
     /// <param name="session">
@@ -72,6 +87,12 @@ internal sealed class SystemInfoDomain(CdpModule cdp) : global::Selenium.WebDriv
     {
         var @params = new GetFeatureStateCommandParameters(FeatureState: featureState);
         return await ExecuteCommandAsync("SystemInfo.getFeatureState", @params, JsonContext.GetFeatureStateCommandParameters, JsonContext.GetFeatureStateResult, session, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<GetSupportedScrollbarTypesResult> GetSupportedScrollbarTypesAsync(string? session = null, CancellationToken cancellationToken = default)
+    {
+        var @params = new GetSupportedScrollbarTypesCommandParameters();
+        return await ExecuteCommandAsync("SystemInfo.getSupportedScrollbarTypes", @params, JsonContext.GetSupportedScrollbarTypesCommandParameters, JsonContext.GetSupportedScrollbarTypesResult, session, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<GetProcessInfoResult> GetProcessInfoAsync(string? session = null, CancellationToken cancellationToken = default)
@@ -113,6 +134,16 @@ internal sealed record GetFeatureStateCommandParameters(string FeatureState) : P
 /// <param name="FeatureEnabled">
 /// </param>
 public sealed record GetFeatureStateResult(bool FeatureEnabled) : EmptyResult;
+
+
+internal sealed record GetSupportedScrollbarTypesCommandParameters() : Parameters;
+
+/// <summary>
+/// Result of the <see cref="ISystemInfo.GetSupportedScrollbarTypesAsync"/> command.
+/// </summary>
+/// <param name="ScrollbarTypes">
+/// </param>
+public sealed record GetSupportedScrollbarTypesResult(ImmutableArray<ScrollbarType> ScrollbarTypes) : EmptyResult;
 
 
 internal sealed record GetProcessInfoCommandParameters() : Parameters;
@@ -302,10 +333,35 @@ public sealed record ProcessInfo(string Type, long Id, double CpuTime)
 {
 }
 
+/// <summary>
+/// Scrollbar type of <b>Emulation.setDeviceMetricsOverride</b>.
+/// </summary>
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<ScrollbarType>))]
+public enum ScrollbarType
+{
+    /// <summary>
+    /// Corresponds to the <c>"overlay"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("overlay")]
+    Overlay,
+    /// <summary>
+    /// Corresponds to the <c>"classic"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("classic")]
+    Classic,
+    /// <summary>
+    /// Corresponds to the <c>"default"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("default")]
+    Default,
+}
+
 [JsonSerializable(typeof(GetInfoCommandParameters), TypeInfoPropertyName = "GetInfoCommandParameters")]
 [JsonSerializable(typeof(GetInfoResult), TypeInfoPropertyName = "GetInfoResult")]
 [JsonSerializable(typeof(GetFeatureStateCommandParameters), TypeInfoPropertyName = "GetFeatureStateCommandParameters")]
 [JsonSerializable(typeof(GetFeatureStateResult), TypeInfoPropertyName = "GetFeatureStateResult")]
+[JsonSerializable(typeof(GetSupportedScrollbarTypesCommandParameters), TypeInfoPropertyName = "GetSupportedScrollbarTypesCommandParameters")]
+[JsonSerializable(typeof(GetSupportedScrollbarTypesResult), TypeInfoPropertyName = "GetSupportedScrollbarTypesResult")]
 [JsonSerializable(typeof(GetProcessInfoCommandParameters), TypeInfoPropertyName = "GetProcessInfoCommandParameters")]
 [JsonSerializable(typeof(GetProcessInfoResult), TypeInfoPropertyName = "GetProcessInfoResult")]
 [JsonSerializable(typeof(GPUDevice), TypeInfoPropertyName = "SystemInfoGPUDevice")]
@@ -316,6 +372,8 @@ public sealed record ProcessInfo(string Type, long Id, double CpuTime)
 [JsonSerializable(typeof(ImageType), TypeInfoPropertyName = "SystemInfoImageType")]
 [JsonSerializable(typeof(GPUInfo), TypeInfoPropertyName = "SystemInfoGPUInfo")]
 [JsonSerializable(typeof(ProcessInfo), TypeInfoPropertyName = "SystemInfoProcessInfo")]
+[JsonSerializable(typeof(ScrollbarType), TypeInfoPropertyName = "SystemInfoScrollbarType")]
+[JsonSerializable(typeof(ImmutableArray<ScrollbarType>), TypeInfoPropertyName = "ImmutableArraySystemInfoScrollbarType")]
 [JsonSerializable(typeof(ImmutableArray<ProcessInfo>), TypeInfoPropertyName = "ImmutableArraySystemInfoProcessInfo")]
 [JsonSerializable(typeof(ImmutableArray<GPUDevice>), TypeInfoPropertyName = "ImmutableArraySystemInfoGPUDevice")]
 [JsonSerializable(typeof(ImmutableArray<VideoDecodeAcceleratorCapability>), TypeInfoPropertyName = "ImmutableArraySystemInfoVideoDecodeAcceleratorCapability")]
