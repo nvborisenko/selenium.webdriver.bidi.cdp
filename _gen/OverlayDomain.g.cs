@@ -607,6 +607,7 @@ public interface IOverlay
     /// Event args (<see cref="InspectNodeRequestedEventArgs"/>):
     /// <list type="bullet">
     /// <item><description><b>BackendNodeId</b> - Id of the node to inspect.</description></item>
+    /// <item><description><b>Modifiers</b> - Bit field representing pressed modifier keys. Alt=1, Ctrl=2, Meta/Command=4, Shift=8. Omitted when inspection is not triggered by an input event.</description></item>
     /// </list>
     /// </remarks>
     IEventSource<InspectNodeRequestedEventArgs> InspectNodeRequested { get; }
@@ -1128,7 +1129,11 @@ public sealed record SetShowWindowControlsOverlayResult() : EmptyResult;
 /// <param name="BackendNodeId">
 /// Id of the node to inspect.
 /// </param>
-public sealed record InspectNodeRequestedEventArgs(DOM.BackendNodeId BackendNodeId) : OpenQA.Selenium.BiDi.EventArgs;
+/// <param name="Modifiers">
+/// Bit field representing pressed modifier keys. Alt=1, Ctrl=2, Meta/Command=4, Shift=8.
+/// Omitted when inspection is not triggered by an input event.
+/// </param>
+public sealed record InspectNodeRequestedEventArgs(DOM.BackendNodeId BackendNodeId, long? Modifiers = null) : OpenQA.Selenium.BiDi.EventArgs;
 
 /// <summary>
 /// Fired when the node should be highlighted. This happens after call to <b>setInspectMode</b>.

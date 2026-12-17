@@ -1424,6 +1424,11 @@ public enum GenericIssueErrorType
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("BackUINavigationWouldSkipAd")]
     BackUINavigationWouldSkipAd,
     /// <summary>
+    /// Corresponds to the <c>"AdScriptMainFrameNavigation"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("AdScriptMainFrameNavigation")]
+    AdScriptMainFrameNavigation,
+    /// <summary>
     /// Corresponds to the <c>"AutofillAndManualTextPolicyControlledFeaturesInfo"</c> wire value.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("AutofillAndManualTextPolicyControlledFeaturesInfo")]
@@ -1493,6 +1498,10 @@ public sealed record GenericIssueDetails(GenericIssueErrorType ErrorType)
     /// <summary>
     /// </summary>
     public AffectedRequest? Request { get; init; }
+
+    /// <summary>
+    /// </summary>
+    public SourceCodeLocation? SourceCodeLocation { get; init; }
 }
 
 /// <summary>
