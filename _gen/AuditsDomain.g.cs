@@ -1473,6 +1473,11 @@ public enum GenericIssueErrorType
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("GeolocationPromptWithoutUserGesture")]
     GeolocationPromptWithoutUserGesture,
+    /// <summary>
+    /// Corresponds to the <c>"InterestForOnPopoverInvoker"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("InterestForOnPopoverInvoker")]
+    InterestForOnPopoverInvoker,
 }
 
 /// <summary>
