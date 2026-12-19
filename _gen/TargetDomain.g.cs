@@ -177,15 +177,19 @@ public interface ITarget
     /// </param>
     /// <param name="left">
     /// Frame left origin in DIP (requires newWindow to be true or headless shell).
+    /// Must be between -10000000 and 10000000.
     /// </param>
     /// <param name="top">
     /// Frame top origin in DIP (requires newWindow to be true or headless shell).
+    /// Must be between -10000000 and 10000000.
     /// </param>
     /// <param name="width">
     /// Frame width in DIP (requires newWindow to be true or headless shell).
+    /// Must be between 0 and 131072, and width * height must not exceed 268435456.
     /// </param>
     /// <param name="height">
     /// Frame height in DIP (requires newWindow to be true or headless shell).
+    /// Must be between 0 and 131072, and width * height must not exceed 268435456.
     /// </param>
     /// <param name="windowState">
     /// Frame window state (requires newWindow to be true or headless shell).

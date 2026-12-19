@@ -348,11 +348,13 @@ public interface IBrowser
     /// </param>
     /// <param name="width">
     /// The window contents width in DIP. Assumes current width if omitted.
-    /// Must be specified if 'height' is omitted.
+    /// Must be specified if 'height' is omitted. Must be between 1 and 131072,
+    /// and width * height must not exceed 268435456.
     /// </param>
     /// <param name="height">
     /// The window contents height in DIP. Assumes current height if omitted.
-    /// Must be specified if 'width' is omitted.
+    /// Must be specified if 'width' is omitted. Must be between 1 and 131072,
+    /// and width * height must not exceed 268435456.
     /// </param>
     /// <param name="session">
     /// Optional CDP session override.
@@ -922,21 +924,25 @@ public sealed record Bounds()
 {
     /// <summary>
     /// The offset from the left edge of the screen to the window in pixels.
+    /// Must be between -10000000 and 10000000.
     /// </summary>
     public long? Left { get; init; }
 
     /// <summary>
     /// The offset from the top edge of the screen to the window in pixels.
+    /// Must be between -10000000 and 10000000.
     /// </summary>
     public long? Top { get; init; }
 
     /// <summary>
-    /// The window width in pixels.
+    /// The window width in pixels. Must be between 0 and 131072, and
+    /// width * height must not exceed 268435456.
     /// </summary>
     public long? Width { get; init; }
 
     /// <summary>
-    /// The window height in pixels.
+    /// The window height in pixels. Must be between 0 and 131072, and
+    /// width * height must not exceed 268435456.
     /// </summary>
     public long? Height { get; init; }
 
