@@ -918,21 +918,25 @@ public interface IEmulation
     /// </summary>
     /// <param name="left">
     /// Offset of the left edge of the screen in pixels.
+    /// Must be between -10000000 and 10000000.
     /// </param>
     /// <param name="top">
     /// Offset of the top edge of the screen in pixels.
+    /// Must be between -10000000 and 10000000.
     /// </param>
     /// <param name="width">
-    /// The width of the screen in pixels.
+    /// The width of the screen in pixels. Must be between 1 and 16384.
     /// </param>
     /// <param name="height">
-    /// The height of the screen in pixels.
+    /// The height of the screen in pixels. Must be between 1 and 16384.
     /// </param>
     /// <param name="workAreaInsets">
     /// Specifies the screen's work area. Default is entire screen.
+    /// Inset values must be between 0 and 16384 and leave a non-empty work area.
     /// </param>
     /// <param name="devicePixelRatio">
     /// Specifies the screen's device pixel ratio. Default is 1.
+    /// Must be between 0.5 and 100 (integral on macOS).
     /// </param>
     /// <param name="rotation">
     /// Specifies the screen's rotation angle. Available values are 0, 90, 180 and 270. Default is 0.
@@ -966,21 +970,25 @@ public interface IEmulation
     /// </param>
     /// <param name="left">
     /// Offset of the left edge of the screen in pixels.
+    /// Must be between -10000000 and 10000000.
     /// </param>
     /// <param name="top">
     /// Offset of the top edge of the screen in pixels.
+    /// Must be between -10000000 and 10000000.
     /// </param>
     /// <param name="width">
-    /// The width of the screen in pixels.
+    /// The width of the screen in pixels. Must be between 1 and 16384.
     /// </param>
     /// <param name="height">
-    /// The height of the screen in pixels.
+    /// The height of the screen in pixels. Must be between 1 and 16384.
     /// </param>
     /// <param name="workAreaInsets">
     /// Specifies the screen's work area.
+    /// Inset values must be between 0 and 16384 and leave a non-empty work area.
     /// </param>
     /// <param name="devicePixelRatio">
     /// Specifies the screen's device pixel ratio.
+    /// Must be between 0.5 and 100 (integral on macOS).
     /// </param>
     /// <param name="rotation">
     /// Specifies the screen's rotation angle. Available values are 0, 90, 180 and 270.

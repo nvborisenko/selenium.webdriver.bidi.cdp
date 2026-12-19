@@ -4109,8 +4109,8 @@ public sealed record CookiePartitionKey(string TopLevelSite, bool HasCrossSiteAn
 /// <param name="Expires">
 /// Cookie expiration date as the number of seconds since the UNIX epoch.
 /// The value is set to -1 if the expiry date is not set.
-/// The value can be null for values that cannot be represented in
-/// JSON (±Inf).
+/// The value is set to 0 for cookies with the earliest representable
+/// expiration time (e.g. Max-Age &lt;= 0).
 /// </param>
 /// <param name="Size">
 /// Cookie size.

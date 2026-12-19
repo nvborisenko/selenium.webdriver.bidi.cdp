@@ -2836,6 +2836,16 @@ public enum BuiltInAIIssueReason
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("InitializationFailed")]
     InitializationFailed,
+    /// <summary>
+    /// Corresponds to the <c>"DisabledByUserSetting"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("DisabledByUserSetting")]
+    DisabledByUserSetting,
+    /// <summary>
+    /// Corresponds to the <c>"ModelNotAvailable"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ModelNotAvailable")]
+    ModelNotAvailable,
 }
 
 /// <summary>
