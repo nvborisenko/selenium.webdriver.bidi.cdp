@@ -2631,6 +2631,39 @@ public sealed record WebInstallIssueDetails(WebInstallIssueReason Reason)
 }
 
 /// <summary>
+/// Why a Web Haptics request was rejected.
+/// </summary>
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Json.JsonStringEnumConverter<HapticsIssueReason>))]
+public enum HapticsIssueReason
+{
+    /// <summary>
+    /// Corresponds to the <c>"PermissionsPolicyBlocked"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PermissionsPolicyBlocked")]
+    PermissionsPolicyBlocked,
+    /// <summary>
+    /// Corresponds to the <c>"UserActivationRequired"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("UserActivationRequired")]
+    UserActivationRequired,
+}
+
+/// <summary>
+/// Reports why a web Haptics request was rejected.
+/// </summary>
+/// <param name="Reason">
+/// </param>
+/// <param name="Frame">
+/// </param>
+public sealed record HapticsIssueDetails(HapticsIssueReason Reason, AffectedFrame Frame)
+{
+    /// <summary>
+    /// Supplied for renderer-side rejections.
+    /// </summary>
+    public SourceCodeLocation? SourceCodeLocation { get; init; }
+}
+
+/// <summary>
 /// The issue warns about blocked calls to privacy sensitive APIs via the
 /// Selective Permissions Intervention.
 /// </summary>
@@ -3052,6 +3085,11 @@ public enum InspectorIssueCode
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("BuiltInAIIssue")]
     BuiltInAIIssue,
+    /// <summary>
+    /// Corresponds to the <c>"HapticsIssue"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("HapticsIssue")]
+    HapticsIssue,
 }
 
 /// <summary>
@@ -3193,6 +3231,10 @@ public sealed record InspectorIssueDetails()
     /// <summary>
     /// </summary>
     public BuiltInAIIssueDetails? BuiltInAIIssueDetails { get; init; }
+
+    /// <summary>
+    /// </summary>
+    public HapticsIssueDetails? HapticsIssueDetails { get; init; }
 }
 
 /// <summary>
@@ -3313,6 +3355,8 @@ public enum GetEncodedResponseEncoding
 [JsonSerializable(typeof(PermissionElementIssueDetails), TypeInfoPropertyName = "AuditsPermissionElementIssueDetails")]
 [JsonSerializable(typeof(WebInstallIssueReason), TypeInfoPropertyName = "AuditsWebInstallIssueReason")]
 [JsonSerializable(typeof(WebInstallIssueDetails), TypeInfoPropertyName = "AuditsWebInstallIssueDetails")]
+[JsonSerializable(typeof(HapticsIssueReason), TypeInfoPropertyName = "AuditsHapticsIssueReason")]
+[JsonSerializable(typeof(HapticsIssueDetails), TypeInfoPropertyName = "AuditsHapticsIssueDetails")]
 [JsonSerializable(typeof(SelectivePermissionsInterventionIssueDetails), TypeInfoPropertyName = "AuditsSelectivePermissionsInterventionIssueDetails")]
 [JsonSerializable(typeof(LazyLoadImageIssueDetails), TypeInfoPropertyName = "AuditsLazyLoadImageIssueDetails")]
 [JsonSerializable(typeof(ViewportFitCoverMissingSafeAreaInsetTopIssueDetails), TypeInfoPropertyName = "AuditsViewportFitCoverMissingSafeAreaInsetTopIssueDetails")]
