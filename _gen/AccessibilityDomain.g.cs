@@ -40,13 +40,22 @@ public interface IAccessibility
     Task<EnableResult> EnableAsync(string? session = null, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Fetches the accessibility node and partial accessibility tree for this DOM node, if it exists.
+    /// Fetches the accessibility node and partial accessibility tree for either the AXNode or
+    /// DOM node, if it exists.
     /// </summary>
     /// <param name="nodeId">
     /// Identifier of the node to get the partial accessibility tree for.
     /// </param>
     /// <param name="backendNodeId">
     /// Identifier of the backend node to get the partial accessibility tree for.
+    /// </param>
+    /// <param name="axNodeId">
+    /// Identifier of the AXNode to get the partial accessibility tree for. Requires
+    /// <b>Accessibility.enable</b>.
+    /// </param>
+    /// <param name="frameId">
+    /// The frame in whose document the AXNode for <b>axNodeId</b> resides.
+    /// If omitted, the root frame is used. Only used with <b>axNodeId</b>.
     /// </param>
     /// <param name="objectId">
     /// JavaScript object id of the node wrapper to get the partial accessibility tree for.
@@ -63,7 +72,7 @@ public interface IAccessibility
     /// <returns>
     /// A task representing the asynchronous operation, containing a <see cref="GetPartialAXTreeResult"/>.
     /// </returns>
-    Task<GetPartialAXTreeResult> GetPartialAXTreeAsync(DOM.NodeId? nodeId = null, DOM.BackendNodeId? backendNodeId = null, Runtime.RemoteObjectId? objectId = null, bool? fetchRelatives = null, string? session = null, CancellationToken cancellationToken = default);
+    Task<GetPartialAXTreeResult> GetPartialAXTreeAsync(DOM.NodeId? nodeId = null, DOM.BackendNodeId? backendNodeId = null, AXNodeId? axNodeId = null, Page.FrameId? frameId = null, Runtime.RemoteObjectId? objectId = null, bool? fetchRelatives = null, string? session = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Fetches the entire accessibility tree for the root Document
@@ -226,9 +235,9 @@ internal sealed class AccessibilityDomain(CdpModule cdp) : global::Selenium.WebD
         return await ExecuteCommandAsync("Accessibility.enable", @params, JsonContext.EnableCommandParameters, JsonContext.EnableResult, session, cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<GetPartialAXTreeResult> GetPartialAXTreeAsync(DOM.NodeId? nodeId = null, DOM.BackendNodeId? backendNodeId = null, Runtime.RemoteObjectId? objectId = null, bool? fetchRelatives = null, string? session = null, CancellationToken cancellationToken = default)
+    public async Task<GetPartialAXTreeResult> GetPartialAXTreeAsync(DOM.NodeId? nodeId = null, DOM.BackendNodeId? backendNodeId = null, AXNodeId? axNodeId = null, Page.FrameId? frameId = null, Runtime.RemoteObjectId? objectId = null, bool? fetchRelatives = null, string? session = null, CancellationToken cancellationToken = default)
     {
-        var @params = new GetPartialAXTreeCommandParameters(NodeId: nodeId, BackendNodeId: backendNodeId, ObjectId: objectId, FetchRelatives: fetchRelatives);
+        var @params = new GetPartialAXTreeCommandParameters(NodeId: nodeId, BackendNodeId: backendNodeId, AxNodeId: axNodeId, FrameId: frameId, ObjectId: objectId, FetchRelatives: fetchRelatives);
         return await ExecuteCommandAsync("Accessibility.getPartialAXTree", @params, JsonContext.GetPartialAXTreeCommandParameters, JsonContext.GetPartialAXTreeResult, session, cancellationToken).ConfigureAwait(false);
     }
 
@@ -282,14 +291,14 @@ internal sealed record EnableCommandParameters() : Parameters;
 public sealed record EnableResult() : EmptyResult;
 
 
-internal sealed record GetPartialAXTreeCommandParameters(DOM.NodeId? NodeId, DOM.BackendNodeId? BackendNodeId, Runtime.RemoteObjectId? ObjectId, bool? FetchRelatives) : Parameters;
+internal sealed record GetPartialAXTreeCommandParameters(DOM.NodeId? NodeId, DOM.BackendNodeId? BackendNodeId, AXNodeId? AxNodeId, Page.FrameId? FrameId, Runtime.RemoteObjectId? ObjectId, bool? FetchRelatives) : Parameters;
 
 /// <summary>
 /// Result of the <see cref="IAccessibility.GetPartialAXTreeAsync"/> command.
 /// </summary>
 /// <param name="Nodes">
-/// The <b>Accessibility.AXNode</b> for this DOM node, if it exists, plus its ancestors, siblings and
-/// children, if requested.
+/// The <b>Accessibility.AXNode</b> for either the AXNode or DOM node, if it exists, plus its
+/// ancestors, siblings and children, if requested.
 /// </param>
 public sealed record GetPartialAXTreeResult(ImmutableArray<AXNode> Nodes) : EmptyResult;
 
