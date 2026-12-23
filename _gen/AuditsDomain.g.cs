@@ -1424,10 +1424,10 @@ public enum GenericIssueErrorType
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("BackUINavigationWouldSkipAd")]
     BackUINavigationWouldSkipAd,
     /// <summary>
-    /// Corresponds to the <c>"AdScriptMainFrameNavigation"</c> wire value.
+    /// Corresponds to the <c>"AdScriptMainFrameNavigationWithoutUserGesture"</c> wire value.
     /// </summary>
-    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("AdScriptMainFrameNavigation")]
-    AdScriptMainFrameNavigation,
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("AdScriptMainFrameNavigationWithoutUserGesture")]
+    AdScriptMainFrameNavigationWithoutUserGesture,
     /// <summary>
     /// Corresponds to the <c>"AutofillAndManualTextPolicyControlledFeaturesInfo"</c> wire value.
     /// </summary>
