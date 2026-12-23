@@ -743,6 +743,13 @@ public sealed record VirtualAuthenticatorOptions(AuthenticatorProtocol Protocol,
     /// https://w3c.github.io/webauthn/#sctn-credential-backup
     /// </summary>
     public bool? DefaultBackupState { get; init; }
+
+    /// <summary>
+    /// Maximum number of resident credentials stored per (RP ID, user ID) pair.
+    /// Must be at least 1. Defaults to 1.
+    /// https://github.com/w3c/webauthn/pull/2475
+    /// </summary>
+    public long? MaximumCredentialCountPerRpAndUser { get; init; }
 }
 
 /// <summary>

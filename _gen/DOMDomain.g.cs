@@ -260,6 +260,34 @@ public interface IDOM
     Task<GetContentQuadsResult> GetContentQuadsAsync(NodeId? nodeId = null, BackendNodeId? backendNodeId = null, Runtime.RemoteObjectId? objectId = null, string? session = null, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Returns quads that describe the visible part of an element, along with the
+    /// visible fraction of the element. Visibility is computed as for an
+    /// IntersectionObserver with the implicit root, so it accounts for overflow
+    /// clips of ancestors, clip-path, iframes and the viewport, but not for other
+    /// elements covering the element. Works for elements only, not for other nodes.
+    /// </summary>
+    /// <param name="nodeId">
+    /// Identifier of the node.
+    /// </param>
+    /// <param name="backendNodeId">
+    /// Identifier of the backend node.
+    /// </param>
+    /// <param name="objectId">
+    /// JavaScript object id of the node wrapper.
+    /// </param>
+    /// <param name="session">
+    /// Optional CDP session override.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to cancel the asynchronous operation.
+    /// </param>
+    /// <returns>
+    /// A task representing the asynchronous operation, containing a <see cref="GetVisibleContentQuadsResult"/>.
+    /// </returns>
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    Task<GetVisibleContentQuadsResult> GetVisibleContentQuadsAsync(NodeId? nodeId = null, BackendNodeId? backendNodeId = null, Runtime.RemoteObjectId? objectId = null, string? session = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Returns the root DOM node (and optionally the subtree) to the caller.
     /// Implicitly enables the DOM domain events for the current target.
     /// </summary>
@@ -1527,6 +1555,13 @@ internal sealed class DOMDomain(CdpModule cdp) : global::Selenium.WebDriver.BiDi
         return await ExecuteCommandAsync("DOM.getContentQuads", @params, JsonContext.GetContentQuadsCommandParameters, JsonContext.GetContentQuadsResult, session, cancellationToken).ConfigureAwait(false);
     }
 
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    public async Task<GetVisibleContentQuadsResult> GetVisibleContentQuadsAsync(NodeId? nodeId = null, BackendNodeId? backendNodeId = null, Runtime.RemoteObjectId? objectId = null, string? session = null, CancellationToken cancellationToken = default)
+    {
+        var @params = new GetVisibleContentQuadsCommandParameters(NodeId: nodeId, BackendNodeId: backendNodeId, ObjectId: objectId);
+        return await ExecuteCommandAsync("DOM.getVisibleContentQuads", @params, JsonContext.GetVisibleContentQuadsCommandParameters, JsonContext.GetVisibleContentQuadsResult, session, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<GetDocumentResult> GetDocumentAsync(long? depth = null, bool? pierce = null, string? session = null, CancellationToken cancellationToken = default)
     {
         var @params = new GetDocumentCommandParameters(Depth: depth, Pierce: pierce);
@@ -1965,6 +2000,28 @@ internal sealed record GetContentQuadsCommandParameters(NodeId? NodeId, BackendN
 /// Quads that describe node layout relative to viewport.
 /// </param>
 public sealed record GetContentQuadsResult(ImmutableArray<ImmutableArray<double>> Quads) : EmptyResult;
+
+
+internal sealed record GetVisibleContentQuadsCommandParameters(NodeId? NodeId, BackendNodeId? BackendNodeId, Runtime.RemoteObjectId? ObjectId) : Parameters;
+
+/// <summary>
+/// Result of the <see cref="IDOM.GetVisibleContentQuadsAsync"/> command.
+/// </summary>
+/// <param name="Quads">
+/// Quads that describe the visible part of the element relative to
+/// viewport. Quads that are not visible or have no area are omitted. A
+/// partly visible quad that is not axis-aligned (for example, of a rotated
+/// element) is replaced with its bounding box clipped to the visible area.
+/// Empty for an element without a box of its own, such as one with
+/// <b>display: contents</b>.
+/// </param>
+/// <param name="IntersectionRatio">
+/// Visible fraction of the element's border box, from 0 to 1, as
+/// IntersectionObserverEntry.intersectionRatio reports it for the implicit
+/// root. For an element without area, it is 1 if the element is inside the
+/// visible area and 0 otherwise.
+/// </param>
+public sealed record GetVisibleContentQuadsResult(ImmutableArray<ImmutableArray<double>> Quads, double IntersectionRatio) : EmptyResult;
 
 
 internal sealed record GetDocumentCommandParameters(long? Depth, bool? Pierce) : Parameters;
@@ -3364,6 +3421,8 @@ public enum SetTextMarkerType
 [JsonSerializable(typeof(GetBoxModelResult), TypeInfoPropertyName = "GetBoxModelResult")]
 [JsonSerializable(typeof(GetContentQuadsCommandParameters), TypeInfoPropertyName = "GetContentQuadsCommandParameters")]
 [JsonSerializable(typeof(GetContentQuadsResult), TypeInfoPropertyName = "GetContentQuadsResult")]
+[JsonSerializable(typeof(GetVisibleContentQuadsCommandParameters), TypeInfoPropertyName = "GetVisibleContentQuadsCommandParameters")]
+[JsonSerializable(typeof(GetVisibleContentQuadsResult), TypeInfoPropertyName = "GetVisibleContentQuadsResult")]
 [JsonSerializable(typeof(GetDocumentCommandParameters), TypeInfoPropertyName = "GetDocumentCommandParameters")]
 [JsonSerializable(typeof(GetDocumentResult), TypeInfoPropertyName = "GetDocumentResult")]
 [JsonSerializable(typeof(GetFlattenedDocumentCommandParameters), TypeInfoPropertyName = "GetFlattenedDocumentCommandParameters")]

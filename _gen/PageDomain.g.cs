@@ -3928,6 +3928,11 @@ public enum PermissionsPolicyFeature
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("midi")]
     Midi,
     /// <summary>
+    /// Corresponds to the <c>"monetization"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("monetization")]
+    Monetization,
+    /// <summary>
     /// Corresponds to the <c>"on-device-speech-recognition"</c> wire value.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("on-device-speech-recognition")]
