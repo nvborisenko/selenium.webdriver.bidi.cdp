@@ -4028,10 +4028,10 @@ public enum PermissionsPolicyFeature
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("sync-xhr")]
     SyncXhr,
     /// <summary>
-    /// Corresponds to the <c>"tools"</c> wire value.
+    /// Corresponds to the <c>"tool-composition"</c> wire value.
     /// </summary>
-    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("tools")]
-    Tools,
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("tool-composition")]
+    ToolComposition,
     /// <summary>
     /// Corresponds to the <c>"translator"</c> wire value.
     /// </summary>

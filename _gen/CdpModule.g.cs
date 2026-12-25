@@ -68,6 +68,13 @@ partial class CdpModule
     /// </summary>
     public Browser.IBrowser Browser => _browser ?? global::System.Threading.Interlocked.CompareExchange(ref _browser, new Browser.BrowserDomain(this), null) ?? _browser;
 
+    private BuiltInAI.IBuiltInAI? _builtInAI;
+
+    /// <summary>
+    /// </summary>
+    [global::System.Diagnostics.CodeAnalysis.Experimental("BIDICDP001")]
+    public BuiltInAI.IBuiltInAI BuiltInAI => _builtInAI ?? global::System.Threading.Interlocked.CompareExchange(ref _builtInAI, new BuiltInAI.BuiltInAIDomain(this), null) ?? _builtInAI;
+
     private CSS.ICSS? _cSS;
 
     /// <summary>

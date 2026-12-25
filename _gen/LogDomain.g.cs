@@ -356,6 +356,16 @@ public enum LogEntryCategory
     /// </summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("cors")]
     Cors,
+    /// <summary>
+    /// Corresponds to the <c>"fetch-4xx"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("fetch-4xx")]
+    Fetch4xx,
+    /// <summary>
+    /// Corresponds to the <c>"xhr-4xx"</c> wire value.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("xhr-4xx")]
+    Xhr4xx,
 }
 
 /// <summary>
